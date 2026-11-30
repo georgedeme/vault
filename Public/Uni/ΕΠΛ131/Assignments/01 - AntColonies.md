@@ -338,16 +338,10 @@ public class Ant {
         }
 
         // Εφεδρική περίπτωση αν το μόνο έγκυρο γειτονικό είναι το προηγούμενο
-        if (count == 0) {
-            for (int i = 0; i < 4; i++) {
-                int nx = pos[0] + dirs[i][0];
-                int ny = pos[1] + dirs[i][1];
-                if (nx >= 0 && nx < n && ny >= 0 && ny < n) {
-                    valid[count][0] = nx;
-                    valid[count][1] = ny;
-                    count++;
-                }
-            }
+        if (count == 0 && terain.getCell(previousX, previousY) != null) {
+            valid[0][0] = previousX;
+            valid[0][1] = previousY;
+            count = 1;
         }
         if (count == 0) return;
 
