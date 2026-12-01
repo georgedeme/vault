@@ -63,7 +63,7 @@ public class Point {
 
 #### `PointSorter.java` (εξωτερική κλάση ταξινόμησης)
 
-Χρησιμοποιούμε **Insertion Sort** (από τη `SortLib` της [[Uni/ΕΠΛ131/08 - Συναρτήσεις/06 - DrawGraph και SortLib|Ενότητας VIII §6]]): για κάθε στοιχείο `key = points[i]`, μετακινούμε δεξιά όσα προηγούμενα στοιχεία είναι μεγαλύτερά του κατά `x` (αν `byX == true`) ή κατά `y` (αν `byX == false`).
+Χρησιμοποιούμε **Insertion Sort** (από τη `SortLib` της [[Uni/ΕΠΛ131/08 - Συναρτήσεις/06 - Βιβλιοθήκες DrawGraph και SortLib|Ενότητας VIII §6]]): για κάθε στοιχείο `key = points[i]`, μετακινούμε δεξιά όσα προηγούμενα στοιχεία είναι μεγαλύτερά του κατά `x` (αν `byX == true`) ή κατά `y` (αν `byX == false`).
 
 ```java
 public class PointSorter {
