@@ -26,6 +26,7 @@ public class Cell {
         hasNest = false;
         foodAmount = 0;
         scentAmount = 0;
+        // Οι πίνακες μένουν null μέχρι να προστεθεί μυρωδιά ή μυρμήγκι (εξοικονόμηση μνήμης)
         times = null;
         antIds = null;
     }
@@ -35,15 +36,18 @@ public class Cell {
     }
 
     public void getFood() {
+        // Αφαιρούμε 1 σπόρο μόνο αν υπάρχει, ώστε να μην γίνει ποτέ αρνητικός
         if (foodAmount > 0) {
             foodAmount--;
         }
     }
 
+    // Υπερφόρτωση (overloading): προσθήκη 1 σπόρου (π.χ. όταν ένα μυρμήγκι αφήνει σπόρο στη φωλιά)
     public void putFood() {
         foodAmount++;
     }
 
+    // Προσθήκη συγκεκριμένου πλήθους σπόρων (π.χ. αρχικοποίηση πηγής τροφής)
     public void putFood(int food) {
         if (food > 0) {
             foodAmount += food;
@@ -51,6 +55,7 @@ public class Cell {
     }
 
     public boolean hasAnts() {
+        // Ελέγχουμε πρώτα antIds != null για αποφυγή NullPointerException (short-circuit &&)
         return antIds != null && antIds.length > 0;
     }
 
@@ -68,20 +73,24 @@ public class Cell {
 
     public void addAnt(int antID) {
         if (antIds == null) {
+            // Πρώτο μυρμήγκι στο κελί: δημιουργία πίνακα μεγέθους 1
             antIds = new int[1];
             antIds[0] = antID;
         } else {
+            // Χειροκίνητη επέκταση πίνακα κατά 1 θέση (οι πίνακες στη Java έχουν σταθερό μέγεθος)
             int[] newArr = new int[antIds.length + 1];
             for (int i = 0; i < antIds.length; i++) {
                 newArr[i] = antIds[i];
             }
-            newArr[antIds.length] = antID;
+            newArr[antIds.length] = antID; // προσθήκη του νέου ID στο τέλος
             antIds = newArr;
         }
     }
 
     public void removeAnt(int antID) {
         if (antIds == null) return;
+
+        // 1. Γραμμική αναζήτηση για να βρούμε τη θέση (idx) του antID στον πίνακα
         int idx = -1;
         for (int i = 0; i < antIds.length; i++) {
             if (antIds[i] == antID) {
@@ -89,15 +98,17 @@ public class Cell {
                 break;
             }
         }
-        if (idx == -1) return;
+        if (idx == -1) return; // το μυρμήγκι δεν βρέθηκε στο κελί
 
+        // 2. Συρρίκνωση του πίνακα κατά 1 θέση
         if (antIds.length == 1) {
+            // Ήταν το μοναδικό μυρμήγκι: επαναφορά σε null αντί για άδειο πίνακα
             antIds = null;
         } else {
             int[] newArr = new int[antIds.length - 1];
-            int k = 0;
+            int k = 0; // δείκτης εγγραφής στον νέο (μικρότερο) πίνακα
             for (int i = 0; i < antIds.length; i++) {
-                if (i != idx) {
+                if (i != idx) { // αντιγράφουμε όλα τα στοιχεία εκτός από το idx
                     newArr[k++] = antIds[i];
                 }
             }
@@ -107,6 +118,7 @@ public class Cell {
 
     public void addScent(int time) {
         scentAmount++;
+        // Αποθηκεύουμε τη χρονική στιγμή κάθε μονάδας μυρωδιάς για να ελέγχουμε πότε εξατμίζεται
         if (times == null) {
             times = new int[1];
             times[0] = time;
@@ -123,6 +135,8 @@ public class Cell {
     public void updateScent(int curTime, int elapsed) {
         if (times == null) return;
 
+        // 1ο πέρασμα: μετράμε πόσες μονάδες μυρωδιάς ΔΕΝ έχουν εξατμιστεί ακόμα
+        // (εξατμίζεται όταν curTime - times[i] > elapsed, άρα επιβιώνει όσο είναι <= elapsed)
         int keep = 0;
         for (int i = 0; i < times.length; i++) {
             if (curTime - times[i] <= elapsed) {
@@ -131,9 +145,11 @@ public class Cell {
         }
 
         if (keep == 0) {
+            // Όλες οι μυρωδιές εξατμίστηκαν
             times = null;
             scentAmount = 0;
         } else {
+            // 2ο πέρασμα: δημιουργούμε νέο πίνακα ακριβώς μεγέθους keep και αντιγράφουμε όσες επιβιώνουν
             int[] newTimes = new int[keep];
             int k = 0;
             for (int i = 0; i < times.length; i++) {
@@ -142,12 +158,13 @@ public class Cell {
                 }
             }
             times = newTimes;
-            scentAmount = keep;
+            scentAmount = keep; // συγχρονισμός με το νέο πλήθος ενεργών μυρωδιών
         }
     }
 
     public String toString() {
         String s = hasNest ? "Cell that has a nest.\n" : "Cell that does not have a nest.\n";
+        // Διαφορετική διατύπωση ανάλογα με το αν οι σπόροι είναι αποθηκευμένοι σε φωλιά ή προς συλλογή
         if (foodAmount == 0) {
             s += "- There are no seeds.\n";
         } else if (hasNest) {
@@ -155,6 +172,7 @@ public class Cell {
         } else {
             s += "- The cell has " + foodAmount + " seeds for collection.\n";
         }
+        // Οι φωλιές δεν χρίζονται με μυρωδιά, οπότε την εμφανίζουμε μόνο σε μη-φωλιές
         if (!hasNest && scentAmount > 0) {
             s += "- Currently it is annotated with " + scentAmount + " units of scent.\n";
         }
@@ -178,7 +196,8 @@ public class CellGrid {
 
     public CellGrid(int N) {
         size = N;
-        grid = new Cell[N][N];
+        grid = new Cell[N][N]; // δημιουργεί μόνο τον 2D πίνακα αναφορών (όλες null αρχικά)
+        // Δημιουργία ξεχωριστού αντικειμένου Cell για κάθε θέση (i, j)
         for (int i = 0; i < N; i++)
             for (int j = 0; j < N; j++)
                 grid[i][j] = new Cell();
@@ -189,6 +208,7 @@ public class CellGrid {
     }
 
     public Cell getCell(int x, int y) {
+        // Έλεγχος ορίων: επιστρέφει null αν οι συντεταγμένες είναι εκτός πλέγματος
         if (x < 0 || x >= size || y < 0 || y >= size) {
             return null;
         }
@@ -196,6 +216,7 @@ public class CellGrid {
     }
 
     public void putNest(int x, int y, int[] antIds) {
+        // Τοποθετεί τη φωλιά στο (x, y) και καταχωρεί όλα τα αρχικά μυρμήγκια της αποικίας
         grid[x][y].putNest();
         if (antIds != null) {
             for (int i = 0; i < antIds.length; i++) {
@@ -209,6 +230,7 @@ public class CellGrid {
     }
 
     public void updateScent(int time, int elapsed) {
+        // Ενημερώνει την εξάτμιση μυρωδιάς σε κάθε κελί του πλέγματος
         for (int i = 0; i < size; i++) {
             for (int j = 0; j < size; j++) {
                 grid[i][j].updateScent(time, elapsed);
@@ -219,8 +241,9 @@ public class CellGrid {
     public boolean allSeedsCollected() {
         for (int i = 0; i < size; i++) {
             for (int j = 0; j < size; j++) {
+                // Αγνοούμε τους σπόρους που βρίσκονται ήδη μέσα σε φωλιές (αποθηκευμένοι)
                 if (!grid[i][j].withNest() && grid[i][j].hasFood()) {
-                    return false;
+                    return false; // βρέθηκε έστω και ένα κελί με ασύλλεκτους σπόρους
                 }
             }
         }
@@ -232,6 +255,7 @@ public class CellGrid {
         for (int i = 0; i < size; i++) {
             for (int j = 0; j < size; j++) {
                 Cell c = grid[i][j];
+                // Εμφανίζουμε αναλυτικά μόνο τα μη-κενά κελιά (φωλιά, τροφή, μυρωδιά ή μυρμήγκια)
                 if (c.withNest() || c.hasFood() || c.getScent() > 0 || c.hasAnts()) {
                     s += "Cell(" + i + "," + j + "):\n" + c.toString();
                 }
@@ -277,12 +301,13 @@ public class Ant {
         color = new String(col);
         pos = new int[2];
         nestPos = new int[2];
+        // Αμυντική αντιγραφή των συντεταγμένων της φωλιάς (αποφυγή aliasing με τον πίνακα NestPos)
         nestPos[0] = NestPos[0];
         nestPos[1] = NestPos[1];
         pos[0] = nestPos[0];
-        pos[1] = nestPos[1]; // αρχικά είναι στη φωλιά του
+        pos[1] = nestPos[1]; // αρχικά βρίσκεται στη φωλιά του
         previousX = -1;
-        previousY = -1;      // αρχικές εικονικές τιμές
+        previousY = -1;      // εικονικές τιμές: δεν υπάρχει ακόμα προηγούμενη θέση, ώστε να μην αποκλειστεί κανένα κελί
         carriesFood = false;
         justFoundFood = false;
     }
@@ -304,10 +329,12 @@ public class Ant {
     }
 
     public int[] getPos() {
+        // Επιστρέφουμε νέο αντίγραφο (όχι απευθείας το pos) για ενθυλάκωση / αποφυγή aliasing
         return new int[] { pos[0], pos[1] };
     }
 
     public int[] getNestPos() {
+        // Αμυντική αντιγραφή και για τη θέση της φωλιάς
         return new int[] { nestPos[0], nestPos[1] };
     }
 
@@ -316,17 +343,19 @@ public class Ant {
     }
 
     public void move(int time) {
+        // Αν δεν κουβαλάει σπόρο ψάχνει για τροφή, αλλιώς επιστρέφει στη φωλιά του
         if (!carriesFood) searchFood(time);
         else goBackNest(time);
     }
 
     private void searchFood(int time) {
+        // Οι 4 ορθογώνιες κατευθύνσεις κίνησης (αριστερά, δεξιά, κάτω, πάνω — όχι διαγώνια)
         int[][] dirs = { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } };
         int n = terain.getSize();
-        int[][] valid = new int[4][2];
+        int[][] valid = new int[4][2]; // το πολύ 4 έγκυρα γειτονικά κελιά [x, y]
         int count = 0;
 
-        // Συλλογή έγκυρων γειτονικών κελιών, εξαιρώντας το αμέσως προηγούμενο
+        // 1. Συλλογή έγκυρων γειτονικών κελιών, εξαιρώντας το (previousX, previousY) για να μην πηγαινοέρχεται
         for (int i = 0; i < 4; i++) {
             int nx = pos[0] + dirs[i][0];
             int ny = pos[1] + dirs[i][1];
@@ -337,15 +366,15 @@ public class Ant {
             }
         }
 
-        // Εφεδρική περίπτωση αν το μόνο έγκυρο γειτονικό είναι το προηγούμενο
+        // Εφεδρική περίπτωση αδιεξόδου (π.χ. πολύ μικρό πλέγμα): αν το μόνο γειτονικό είναι το προηγούμενο, επιστρέφει εκεί
         if (count == 0 && terain.getCell(previousX, previousY) != null) {
             valid[0][0] = previousX;
             valid[0][1] = previousY;
             count = 1;
         }
-        if (count == 0) return;
+        if (count == 0) return; // π.χ. πλέγμα 1x1 χωρίς κανέναν γείτονα
 
-        // Προτεραιότητα στη μέγιστη μυρωδιά
+        // 2. Εύρεση της μέγιστης μυρωδιάς ανάμεσα στα έγκυρα γειτονικά κελιά
         int maxScent = 0;
         for (int i = 0; i < count; i++) {
             int sc = terain.getCell(valid[i][0], valid[i][1]).getScent();
@@ -354,6 +383,8 @@ public class Ant {
             }
         }
 
+        // 3. Φιλτράρισμα υποψήφιων κελιών: αν υπάρχει μυρωδιά, κρατάμε μόνο όσα ισοβαθμούν στη maxScent·
+        //    αλλιώς όλα τα έγκυρα γειτονικά είναι ισοπίθανα
         int[][] best = new int[4][2];
         int bestCount = 0;
         if (maxScent > 0) {
@@ -370,11 +401,12 @@ public class Ant {
             bestCount = count;
         }
 
+        // Τυχαία ομοιόμορφη επιλογή δείκτη στο [0, bestCount - 1]
         int pick = (int) (Math.random() * bestCount);
         int nextX = best[pick][0];
         int nextY = best[pick][1];
 
-        // Μετακίνηση και ενημέρωση κελιών
+        // 4. Μετακίνηση: αφαίρεση από το παλιό κελί, αποθήκευση προηγούμενης θέσης, προσθήκη στο νέο κελί
         terain.getCell(pos[0], pos[1]).removeAnt(id);
         previousX = pos[0];
         previousY = pos[1];
@@ -383,30 +415,33 @@ public class Ant {
         Cell nextCell = terain.getCell(pos[0], pos[1]);
         nextCell.addAnt(id);
 
-        // Παίρνει σπόρο ΜΟΝΟ αν το κελί έχει τροφή και ΔΕΝ είναι φωλιά
+        // 5. Παίρνει 1 σπόρο ΜΟΝΟ αν το νέο κελί έχει τροφή και ΔΕΝ είναι φωλιά (δεν κλέβει από φωλιές)
         if (!nextCell.withNest() && nextCell.hasFood()) {
             nextCell.getFood();
             carriesFood = true;
-            justFoundFood = true;
+            justFoundFood = true; // ενεργοποιείται μόνο για αυτό το βήμα ώστε η toString() να εμφανίσει το ειδικό μήνυμα
         }
     }
 
     private void goBackNest(int time) {
-        justFoundFood = false;
+        justFoundFood = false; // επαναφορά της σημαίας μόλις ξεκινήσει η επιστροφή
 
-        // Αν έφτασε ήδη στη φωλιά του, αφήνει τον σπόρο
+        // 1. Αν έφτασε ήδη στη φωλιά του, αφήνει τον σπόρο (δεν μετακινείται ούτε αφήνει μυρωδιά στη φωλιά)
         if (isAtNest()) {
             terain.getCell(pos[0], pos[1]).putFood();
             carriesFood = false;
+            // Μηδενίζουμε την προηγούμενη θέση ώστε στο επόμενο βήμα να μπορεί να ξαναβγεί
+            // προς την κατεύθυνση από όπου ήρθε (ακολουθώντας τη μυρωδιά πίσω στην τροφή)
             previousX = -1;
             previousY = -1;
             return;
         }
 
-        // Χρίζει το τρέχον κελί με 1 μονάδα μυρωδιάς πριν απομακρυνθεί
+        // 2. Χρίζει το τρέχον κελί με 1 μονάδα μυρωδιάς ΠΡΙΝ απομακρυνθεί (συμπεριλαμβανομένης της πηγής τροφής)
         terain.getCell(pos[0], pos[1]).addScent(time);
 
-        // Επιλογή ενός από τα βήματα συντομότερης διαδρομής προς nestPos
+        // 3. Υπολογισμός βημάτων συντομότερης διαδρομής (απόσταση Manhattan) προς τη φωλιά nestPos:
+        //    υπάρχουν το πολύ 2 τέτοια βήματα — ένα στον άξονα X και ένα στον άξονα Y
         int[][] candidates = new int[2][2];
         int count = 0;
         if (pos[0] < nestPos[0]) {
@@ -428,11 +463,12 @@ public class Ant {
             count++;
         }
 
+        // Τυχαία επιλογή ανάμεσα στα (1 ή 2) συντομότερα βήματα
         int pick = (int) (Math.random() * count);
         int nextX = candidates[pick][0];
         int nextY = candidates[pick][1];
 
-        // Μετακίνηση και ενημέρωση κελιών
+        // 4. Μετακίνηση και ενημέρωση των δύο κελιών
         terain.getCell(pos[0], pos[1]).removeAnt(id);
         previousX = pos[0];
         previousY = pos[1];
@@ -443,9 +479,11 @@ public class Ant {
 
     public String toString() {
         String prefix = color + " Ant-" + id + " at (" + pos[0] + "," + pos[1] + "). ";
+        // Οι 5 καταστάσεις ελέγχονται με σειρά προτεραιότητας (πρώτα αν βρίσκεται στη φωλιά)
         if (isAtNest() && !carriesFood) {
             return prefix + "It is at its nest and does not hold any food.";
         } else if (isAtNest() && carriesFood) {
+            // Έχει φτάσει στη φωλιά με σπόρο, αλλά δεν έχει κληθεί ακόμα το βήμα παράδοσης
             return prefix + "It has returned to its nest and has food to deliver.";
         } else if (!carriesFood) {
             return prefix + "It is out looking for food.";
