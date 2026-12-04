@@ -62,7 +62,7 @@ publish: true
 | `java CountLines` | πληκτρολόγιο (τέλος: Ctrl+D ή Ctrl+Z, Enter) | οθόνη |
 | `java CountLines < CountLines.java` | το αρχείο | οθόνη |
 | `java CountLines < in.txt > out.txt` | `in.txt` | το αρχείο `out.txt` (σβήνει ό,τι είχε) |
-| `java A \| java B` | `B`: η έξοδος του `A` | οθόνη |
+| <code>java A &#124; java B</code> | `B`: η έξοδος του `A` | οθόνη |
 | `java GeneFind ATG TAG < genome.txt` | το αρχείο | οθόνη · **`args`** = `{"ATG", "TAG"}` |
 
 > [!tip] Ορίσματα γραμμής εντολής ≠ standard είσοδος

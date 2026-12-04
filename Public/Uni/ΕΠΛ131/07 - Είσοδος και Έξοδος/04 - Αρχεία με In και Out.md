@@ -161,7 +161,7 @@ Average is 84.6
 | 1 | ορίσματα | `java Average 45 67 2 109 200` | – |
 | 2 | πληκτρολόγιο (`StdIn`) με prompts | `java Average` | – |
 | 3 | `StdIn` με ανακατεύθυνση | `java Average < Data.txt` | το λειτουργικό σύστημα |
-| (4) | `StdIn` από σωλήνα | `java RandomSeq … \| java Average` | – |
+| (4) | `StdIn` από σωλήνα | <code>java RandomSeq … &#124; java Average</code> | – |
 | 5 | `In` | `java Average Data.txt` | το πρόγραμμα |
 
 > [!warning] «Μοιάζει ίδιο αλλά δεν είναι»
