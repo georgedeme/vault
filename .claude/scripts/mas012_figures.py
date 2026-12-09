@@ -1,4 +1,4 @@
-"""Generate the PNG figures for Public/Uni/ΜΑΣ012.
+"""Generate the PNG figures for Public/2026-2027/1st Semester/Uni/ΜΑΣ012.
 
 Run:  python mas012_figures.py            (all figures)
       python mas012_figures.py c2-04      (only names starting with the prefix)
@@ -19,7 +19,7 @@ mpl.use("agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-BASE = r"C:\Users\demet\Documents\Obsidian Vault\Public\Uni\ΜΑΣ012"
+BASE = r"C:\Users\demet\Documents\Obsidian Vault\Public\2026-2027\1st Semester\Uni\ΜΑΣ012"
 CHAPTERS = {
     "c1": "01 - Εισαγωγή",
     "c2": "02 - Συναρτήσεις",
