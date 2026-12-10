@@ -98,7 +98,7 @@ perform an action in it.
 
 # Reference notes for new notes
 
-Use the notes in `Public/2026-2027/1st Semester/Uni/ΕΠΛ111/01 - Προτασιακή-Κατηγορική Λογική/` as the model for all future notes:
+Use the notes in `Public/2026-2027/1st Semester/ΕΠΛ111/01 - Προτασιακή-Κατηγορική Λογική/` as the model for all future notes:
 - Folder per topic, with a `00 - Ευρετήριο` index note, numbered topic
   notes, a one-page cheat sheet (`Τυπολόγιο`), and practice-exercise
   notes with solutions in collapsed `> [!success]- Λύση` callouts.
@@ -114,7 +114,7 @@ Use the notes in `Public/2026-2027/1st Semester/Uni/ΕΠΛ111/01 - Προτασ�
   and notation, and flag anything that looks wrong with a short
   "⚠️ Σημείωση" instead of silently changing it.
 
-Do not change the formatting of the existing notes in `Public/2026-2027/1st Semester/Uni/ΕΠΛ111/01 - Προτασιακή-Κατηγορική Λογική/`.
+Do not change the formatting of the existing notes in `Public/2026-2027/1st Semester/ΕΠΛ111/01 - Προτασιακή-Κατηγορική Λογική/`.
 
 # Numbering folders and notes for sort order
 
@@ -128,9 +128,9 @@ Always name new folders and notes with a zero-padded numeric prefix
   renumbering (e.g. keep `01` free if unit I isn't there yet).
 - Support folders that should sort last (e.g. `Material`) get `99 - …`.
 - Keep names short: don't repeat the parent folder's name (e.g. no
-  course code like `ΕΠΛ131` inside `Uni/ΕΠΛ131/`), and don't add
+  course code like `ΕΠΛ131` inside `1st Semester/ΕΠΛ131/`), and don't add
   Roman numerals or other secondary numbering on top of the numeric prefix.
-  E.g. `Uni/ΕΠΛ131/04 - Πίνακες Μιας Διάστασης`, not `04 - ΕΠΛ131 IV Πίνακες …`.
+  E.g. `1st Semester/ΕΠΛ131/04 - Πίνακες Μιας Διάστασης`, not `04 - ΕΠΛ131 IV Πίνακες …`.
 - When moving or renaming, use Obsidian (see File Operations) so links update.
 
 # Publishing
