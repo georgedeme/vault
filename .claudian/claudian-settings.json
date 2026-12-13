@@ -34,7 +34,7 @@
       "modelEnvironmentType": "",
       "titleModelEnvironmentType": "",
       "environmentVariables": "ANTHROPIC_API_KEY= \nANTHROPIC_AUTH_TOKEN=",
-      "environmentHash": "runtime-input:v1:254995d94eeefc1552fe717bc61b468e92ebb748e5b05dc9bd65dce2a1f1ed79",
+      "environmentHash": "runtime-input:v1:35b851f027adb91877ace1589a8dd1cc4686d800712ca2906587a35e6257253e",
       "modelAliases": {},
       "visibleModels": [
         "haiku",
@@ -105,7 +105,6 @@
       "cliPathsByHost": {},
       "modelAliases": {},
       "visibleModels": [],
-      "enableUltraEffort": false,
       "responseStyle": "pragmatic",
       "reasoningSummary": "detailed",
       "environmentVariables": "",
@@ -119,7 +118,6 @@
     "grok": {
       "installationMethodsByHost": {},
       "wslDistroOverridesByHost": {},
-      "cliPath": "",
       "cliPathsByHost": {},
       "enabled": false,
       "environmentHash": "",
@@ -146,7 +144,6 @@
     "pi": {
       "installationMethodsByHost": {},
       "wslDistroOverridesByHost": {},
-      "cliPath": "",
       "cliPathsByHost": {},
       "enabled": false,
       "environmentHash": "",
@@ -172,7 +169,6 @@
       "wslDistroOverridesByHost": {}
     },
     "antigravity": {
-      "cliPath": "",
       "cliPathsByHost": {},
       "enabled": false,
       "environmentHash": "",
@@ -203,7 +199,9 @@
     "opencode": "normal"
   },
   "enableAutoScroll": true,
+  "enableFlavorTexts": true,
   "deferMathRenderingDuringStreaming": true,
+  "enableWidgets": true,
   "pluginRenderedFenceLanguages": [],
   "expandFileEditsByDefault": false,
   "chatViewPlacement": "right-sidebar",
@@ -212,10 +210,12 @@
   "enableDualPane": true,
   "dualPaneSide": "right",
   "restoreTabsOnStartup": true,
+  "allowPluginAPIActions": false,
   "skillsSynced": false,
   "sessionManagerOrganization": "list",
   "sessionManagerSort": "last-updated",
   "sessionAutoArchiveAfter": "off",
+  "sessionAutoArchiveProjectSessions": false,
   "pinnedLinkedContentPaths": [],
   "hiddenCommands": [],
   "thinkingBudget": "off",
