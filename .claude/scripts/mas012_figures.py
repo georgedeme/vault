@@ -2271,6 +2271,94 @@ def _():
     save(fig, "c8-02-washer-shell")
 
 
+@figure("c8-02-shell-steps")
+def _():
+    from matplotlib.patches import Ellipse, Polygon
+    fig, axs = plt.subplots(1, 3, figsize=(11.6, 3.9),
+                            gridspec_kw=dict(width_ratios=[1, 1.05, 1.25]))
+
+    # 1. region + one strip parallel to the y-axis
+    ax = axs[0]
+    maxes(ax, (-0.15, 1.2), (-0.08, 0.36), xticks=[0.6, 1], xtl=["$x$", "$1$"], yticks=[])
+    xf = X(0, 1)
+    curve(ax, xf, xf - xf**2, C1)
+    ax.fill_between(xf, 0, xf - xf**2, color=C1, alpha=0.12)
+    xs, w = 0.6, 0.05
+    h = xs - xs**2
+    ax.add_patch(plt.Rectangle((xs - w / 2, 0), w, h, fc=C3, alpha=0.75, ec=C3, lw=1.2, zorder=3))
+    ax.annotate("", xy=(xs, h + 0.045), xytext=(0, h + 0.045),
+                arrowprops=dict(arrowstyle="<->", color=C2, lw=1.2))
+    label(ax, xs / 2, h + 0.075, "ακτίνα $r = x$", ha="center", color=C2, fs=8.8)
+    ax.annotate("", xy=(xs - 0.07, h), xytext=(xs - 0.07, 0),
+                arrowprops=dict(arrowstyle="<->", color=C3, lw=1.1))
+    label(ax, xs - 0.1, h / 2, "ύψος\n$h = f(x)$", ha="right", color=C3, fs=8.5)
+    note(ax, (xs, 0.012), "πάχος $dx$", (0.12, -0.055), fs=8.5, color=INK2)
+    ax.set_title("1. Μία λωρίδα $\\parallel$ στον άξονα $y$", fontsize=9.8)
+
+    # 2. the strip swept around the y-axis -> hollow tube
+    ax = axs[1]
+    ax.set_aspect("equal", adjustable="datalim")
+    ax.axis("off")
+    k, r, dr, H = 0.3, 1.0, 0.13, 0.9
+    ro, ri = r + dr / 2, r - dr / 2
+    ax.plot([0, 0], [-0.55, H + 0.85], color=INK2, lw=1.0, ls=(0, (5, 3)), zorder=2)
+    label(ax, 0.06, H + 0.86, "άξονας $y$", fs=8.5, va="bottom", color=INK2)
+    xb = X(-ro, ro)
+    ax.fill_between(xb, -k * np.sqrt(np.clip(ro**2 - xb**2, 0, None)), H,
+                    color=C3, alpha=0.20, lw=0, zorder=2)
+    t = np.linspace(0, 2 * PI, 400)
+    front, back = np.sin(t) <= 0, np.sin(t) > 0
+    ex, ey = ro * np.cos(t), k * ro * np.sin(t)
+    ax.plot(np.where(front, ex, np.nan), np.where(front, ey, np.nan), color=C3, lw=1.4, zorder=3)
+    ax.plot(np.where(back, ex, np.nan), np.where(back, ey, np.nan), color=C3, lw=1.0, ls="--", zorder=3)
+    ax.fill_between(ro * np.cos(t), H + k * ro * np.sin(t), H, color="white", zorder=3.5)
+    ax.add_patch(Ellipse((0, H), 2 * ro, 2 * k * ro, fc=C3, alpha=0.7, ec=C3, lw=1.3, zorder=4))
+    ax.add_patch(Ellipse((0, H), 2 * ri, 2 * k * ri, fc="white", ec=C3, lw=1.0, zorder=4.2))
+    for sg in (1, -1):
+        ax.plot([sg * ro, sg * ro], [0, H], color=C3, lw=1.4, zorder=3)
+    ax.add_patch(plt.Rectangle((ri, 0), dr, H, fc=C3, alpha=0.85, ec=C3, lw=1.0, zorder=4.4))
+    ax.annotate("", xy=(r, 0), xytext=(0, 0), arrowprops=dict(arrowstyle="<->", color=C2, lw=1.2), zorder=5)
+    label(ax, r / 2, -0.13, "$r$", ha="center", color=C2, fs=9.5, zorder=5)
+    ax.annotate("", xy=(ro + 0.16, H), xytext=(ro + 0.16, 0),
+                arrowprops=dict(arrowstyle="<->", color=C3, lw=1.1))
+    label(ax, ro + 0.22, H / 2, "$h$", color=C3, fs=9.5)
+    # rotation arrow around the axis
+    ta = np.linspace(-0.25 * PI, 1.15 * PI, 120)
+    ra, ya = 0.38, H + 0.6
+    ax.plot(ra * np.cos(ta), ya - 0.3 * ra * np.sin(ta), color=INK2, lw=1.1, zorder=6)
+    ax.annotate("", xy=(ra * np.cos(ta[-1]), ya - 0.3 * ra * np.sin(ta[-1])),
+                xytext=(ra * np.cos(ta[-4]), ya - 0.3 * ra * np.sin(ta[-4])),
+                arrowprops=dict(arrowstyle="-|>", color=INK2, lw=1.1), zorder=6)
+    label(ax, ra + 0.08, ya - 0.05, "περιστροφή", fs=8.3, color=INK2)
+    ax.set_xlim(-ro - 0.3, ro + 0.55)
+    ax.set_ylim(-0.6, H + 1.05)
+    ax.set_title("2. Γυρίζει → κούφιος σωλήνας (φλοιός)", fontsize=9.8)
+
+    # 3. cut along the height and unroll -> thin box
+    ax = axs[2]
+    ax.set_aspect("equal", adjustable="datalim")
+    ax.axis("off")
+    W, Hb, dx_, dy_ = 3.4, 0.9, 0.22, 0.14
+    front_ = Polygon([(0, 0), (W, 0), (W, Hb), (0, Hb)], fc=C3, alpha=0.55, ec=C3, lw=1.3)
+    top_ = Polygon([(0, Hb), (W, Hb), (W + dx_, Hb + dy_), (dx_, Hb + dy_)], fc=C3, alpha=0.3, ec=C3, lw=1.1)
+    side_ = Polygon([(W, 0), (W + dx_, dy_), (W + dx_, Hb + dy_), (W, Hb)], fc=C3, alpha=0.85, ec=C3, lw=1.1)
+    for p in (front_, top_, side_):
+        ax.add_patch(p)
+    ax.annotate("", xy=(W, -0.16), xytext=(0, -0.16), arrowprops=dict(arrowstyle="<->", color=C2, lw=1.2))
+    label(ax, W / 2, -0.32, "μήκος $2\\pi r$ (= περίμετρος του κύκλου)", ha="center", color=C2, fs=8.6)
+    ax.annotate("", xy=(W + dx_ + 0.16, Hb + dy_), xytext=(W + dx_ + 0.16, dy_),
+                arrowprops=dict(arrowstyle="<->", color=C3, lw=1.1))
+    label(ax, W + dx_ + 0.24, Hb / 2 + dy_, "ύψος $h$", color=C3, fs=8.8)
+    note(ax, (W + dx_ / 2, Hb + dy_ / 2 + 0.02), "πάχος $dx$", (W - 0.9, Hb + 0.48), fs=8.6, color=INK2)
+    label(ax, W / 2, -0.68, "$dV = 2\\pi r\\cdot h\\cdot dx$", ha="center", fs=11.5)
+    ax.set_xlim(-0.2, W + 1.3)
+    ax.set_ylim(-0.95, Hb + 0.75)
+    ax.set_title("3. Κόψε & ξετύλιξε → λεπτό «κουτί»", fontsize=9.8)
+
+    fig.tight_layout(w_pad=1.5)
+    save(fig, "c8-02-shell-steps")
+
+
 @figure("c8-03-arclength")
 def _():
     fig, ax = plt.subplots(figsize=(6.4, 3.6))
